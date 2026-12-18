@@ -83,7 +83,8 @@ function createSpalte(spalte, titel) {
   return sp;
 }
 
-/*erstellt ein karte*/
+/*erstellt ein karte
+ToDo: change k.kapitel to string array*/
 function createKarte(k) {
   const el = document.createElement("div");
     el.className = "karte";
@@ -92,17 +93,29 @@ function createKarte(k) {
 
     const t = document.createElement(k.url ? "a" : "strong");
     if (k.url) t.href = k.url;
+    
     t.textContent = k.text;
+    /*
     if (k.spalte == "doing") el.prepend(createAufgabenCheckboxList(k));
+    */
+    el.append(createCheck(el, k));
     el.append(t);
-    el.prepend(createCheck(el, k));
-
+    
     if (k.kapitel) {
-      const kap = document.createElement("small");
-      kap.className = "kapitel-text"; 
-      kap.textContent = k.kapitel;
-      el.append(kap);
+      const kapArr = k.kapitel.split('\n');
+      const kapdiv = document.createElement("div");
+      const addCheck = k.spalte == "doing";
+      kapdiv.className = "kapitel-text"; 
+      for (let aufgabenID = 0; aufgabenID < kapArr.length; aufgabenID++) {
+        const kapText = kapArr[aufgabenID];
+        const kap = document.createElement("small");
+        kap.textContent = kapText;
+        if (addCheck) kap.prepend(createAufgabenCheckbox(k, aufgabenID));
+        kapdiv.append(kap);
+      }
+      el.append(kapdiv);
     }
+    
     for (const c of k.kommentare) {
       const s = document.createElement("small");
       s.textContent = "💬 " + c;
@@ -134,7 +147,8 @@ function createCheck(el, k) {
   return check;
 }
 
-/*erstellt checkbox für aufgaben in karte*/
+/*erstellt checkbox für aufgaben in karte
+ToDo: remove*/
 function createAufgabenCheckboxList (k) {
   const checkboxList = document.createElement("div");
   checkboxList.className = "task-check-list";
@@ -155,6 +169,23 @@ function createAufgabenCheckboxList (k) {
     checkboxList.append(check);
   }
   return checkboxList;
+}
+
+/*erstellt checkbox für aufgaben in karte*/
+function createAufgabenCheckbox(k, aufgabenID) {
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.className = "task-check";
+  check.title = "Als erledigt markieren";
+  check.checked = k.aufgabeIsDone[aufgabenID];
+  check.checkId = aufgabenID;
+
+  check.addEventListener("change", () => {
+    k.aufgabeIsDone[check.checkId] = check.checked;
+    speichern();
+    render();
+  });
+  return check;
 }
 
 /*erstellt Kommentar-button für karte*/
