@@ -6,7 +6,7 @@ permalink: /Board
 
 <h1>Mein Board</h1>
 <p>Ziehe die Karten zwischen den Spalten. Dein Board wird online gespeichert und ist über deinen Namen von jedem Gerät aus erreichbar.</p>
-<p id="nutzer-text">Angemeldet als: <strong id="nutzer"></strong> <button id="wechseln">Nutzer wechseln</button></p>
+<p id="nutzer-text">Angemeldet als: <strong id="nutzer"></strong> <button class="standart-button" id="wechseln">Nutzer wechseln</button></p>
 <div id="last-user" hidden>Möchtest du dich wieder mit dem letzten nutzer anmelden?</div>
 <div id="user-list" hidden>Liste an Benutzern:<br></div>
 
@@ -37,6 +37,7 @@ if (!nutzer) {
       boardList.hidden = false;
       const lastUsrButton = document.createElement("button");
       lastUsrButton.textContent = gespeicherterNutzer;
+      lastUsrButton.classList.add("standart-button");
       lastUsrButton.onclick = () => login(gespeicherterNutzer);
       boardList.append(lastUsrButton);
     }
@@ -77,6 +78,8 @@ async function adminFiew() {
       const selectUserButton = document.createElement("button");
       selectUserButton.textContent = user;
       selectUserButton.onclick = () => {
+        userButtonsList.querySelector("button.active")?.classList.remove("active");
+        selectUserButton.classList.add("active");
         setUserForAdmin(user);
         document.getElementById("nutzer").textContent = "admin (sieht: " + user + ")";
         kanbanContainer.hidden = false;

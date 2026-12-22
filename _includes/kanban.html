@@ -23,6 +23,7 @@ let KEY = "{{ include.key | default: 'kanban-v1' }}" + USER;
 
 let daten = [];
 
+let aktivesKapitel = null;
 /*
 Kanban-Daten des Nutzers werden aus der DB geladen und in 'daten' gespeichert.
 Falls keine daten vorhanden sind werden sie mit 'ladeKapitel()' geladen.
@@ -57,7 +58,6 @@ function speichern() {
 /*rendert das board*/
 function render() {
   console.info("render start");
-  console.info("render start");
   const board = document.getElementById("board");
   board.innerHTML = "";
   for (const [key, titel] of Object.entries(SPALTEN)) {
@@ -87,43 +87,59 @@ function createSpalte(spalte, titel) {
 ToDo: change k.kapitel to string array*/
 function createKarte(k) {
   const el = document.createElement("div");
-    el.className = "karte";
-    if (!k.isDone) el.draggable = true;
-    if (!k.isDone) el.ondragstart = e => e.dataTransfer.setData("text", k.id);
+  el.className = "karte";
+  if (!k.isDone) el.draggable = true;
+  if (!k.isDone) el.ondragstart = e => e.dataTransfer.setData("text", k.id);
 
-    const t = document.createElement(k.url ? "a" : "strong");
-    if (k.url) t.href = k.url;
+  const t = document.createElement(k.url ? "a" : "strong");
+  if (k.url) t.href = k.url;
     
-    t.textContent = k.text;
-    /*
-    if (k.spalte == "doing") el.prepend(createAufgabenCheckboxList(k));
-    */
-    el.append(createCheck(el, k));
-    el.append(t);
+  t.textContent = k.text;
+  el.append(createCheck(el, k));
+  el.append(t);
     
-    if (k.kapitel) {
-      const kapArr = k.kapitel.split('\n');
-      const kapdiv = document.createElement("div");
-      const addCheck = k.spalte == "doing";
-      kapdiv.className = "kapitel-text"; 
-      for (let aufgabenID = 0; aufgabenID < kapArr.length; aufgabenID++) {
-        const kapText = kapArr[aufgabenID];
-        const kap = document.createElement("small");
-        kap.textContent = kapText;
-        if (addCheck) kap.prepend(createAufgabenCheckbox(k, aufgabenID));
-        kapdiv.append(kap);
-      }
-      el.append(kapdiv);
+  if (k.kapitel) {
+    const kapArr = k.kapitel.split('\n');
+    const kapdiv = document.createElement("div");
+    const addCheck = k.spalte == "doing";
+    kapdiv.className = "kapitel-text"; 
+    for (let aufgabenID = 0; aufgabenID < kapArr.length; aufgabenID++) {
+      const kapText = kapArr[aufgabenID];
+      const kap = document.createElement("small");
+      kap.textContent = kapText;
+      if (addCheck) kap.prepend(createAufgabenCheckbox(k, aufgabenID));
+      kapdiv.append(kap);
     }
+    el.append(kapdiv);
+  }
     
-    for (const c of k.kommentare) {
-      const s = document.createElement("small");
-      s.textContent = "💬 " + c;
-      el.append(s);
+  const kommentarBox = document.createElement("div");
+  kommentarBox.className = "kommentar-box";
+  for (const c of k.kommentare) {
+    const kommentar = document.createElement("div");
+    kommentar.className = "kommentar-block";
+
+    const kommentarSender = document.createElement("small");
+    kommentarSender.className = "kommentar-sender";
+    kommentarSender.textContent = c.sender;
+    if (c.sender === "admin") {
+      kommentar.classList.add("rechts");
     }
-    
-    el.append(createKommentarButton(k));
-    return el;
+    kommentar.append(kommentarSender);
+
+    const kommentarText = document.createElement("small");
+    kommentarText.className = "kommentar-text";
+    kommentarText.textContent = c.text;
+    kommentar.append(kommentarText);
+
+    kommentarBox.append(kommentar);
+  }
+  requestAnimationFrame(() => {
+    kommentarBox.scrollTop = kommentarBox.scrollHeight;
+  });
+  el.append(kommentarBox);
+  el.append(createKommentarEingabe(k));
+  return el;
 }
 
 /*erstellt checkbox für karte*/
@@ -147,30 +163,6 @@ function createCheck(el, k) {
   return check;
 }
 
-/*erstellt checkbox für aufgaben in karte
-ToDo: remove*/
-function createAufgabenCheckboxList (k) {
-  const checkboxList = document.createElement("div");
-  checkboxList.className = "task-check-list";
-  const anzahlAufgaben = k.kapitel.split("\n").length;
-  for (let i = 0; i < anzahlAufgaben; i++) {
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.className = "task-check";
-    check.title = "Als erledigt markieren";
-    check.checked = k.aufgabeIsDone[i];
-    check.checkId = i;
-
-    check.addEventListener("change", () => {
-      k.aufgabeIsDone[check.checkId] = check.checked;
-      speichern();
-      render();
-    });
-    checkboxList.append(check);
-  }
-  return checkboxList;
-}
-
 /*erstellt checkbox für aufgaben in karte*/
 function createAufgabenCheckbox(k, aufgabenID) {
   const check = document.createElement("input");
@@ -188,20 +180,49 @@ function createAufgabenCheckbox(k, aufgabenID) {
   return check;
 }
 
-/*erstellt Kommentar-button für karte*/
-function createKommentarButton(k) {
-  const b = document.createElement("button");
-    b.textContent = "Kommentar";
-    b.onclick = () => {
-      const commentText = prompt("Kommentar:");
-      if (commentText) {
-        const c = window.KANBAN_USER + ": " + commentText;
-        if (c) { k.kommentare.push(c); speichern(); render(); }
-      }
-    };
-    return b;
-}
+/*erstellt kommentar eingabefeld*/
+function createKommentarEingabe(k) {
+  const form = document.createElement("form");
+  form.className = "kommentar-form";
 
+  const input = document.createElement("input");
+  input.placeholder = "Kommentar schreiben...";
+  input.setAttribute("aria-label", "Kommentar");
+  input.autocomplete = "off";
+
+  const senden = document.createElement("button");
+  senden.type = "submit";
+  senden.textContent = "➤";
+  senden.setAttribute("aria-label", "Senden");
+
+  form.append(input, senden);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const commentText = input.value.trim();
+    if (!commentText) return;
+    const c= {
+      text: commentText, 
+      sender: window.KANBAN_USER
+    };
+    if (c) { 
+      k.kommentare.push(c); 
+      aktivesKapitel = k.text; 
+      speichern();
+      render(); 
+    }
+    input.value = "";
+  });
+
+  if (aktivesKapitel === k.text) {
+    requestAnimationFrame(() => {
+      input.focus({ preventScroll: true });
+      aktivesKapitel = null;
+    });
+  }
+
+  return form;
+}
 
 async function ladeKapitel() {
   const gefunden = [];

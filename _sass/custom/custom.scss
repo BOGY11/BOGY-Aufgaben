@@ -179,258 +179,356 @@ pre {
   }
 }
 
-/* ---------- 11. Kanban ---------- */
+
+/* ---------- 11. Kanban: Spalten und Karten ---------- */
 .kanban {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
+  padding-bottom: 0.5rem;
 }
 
 .spalte {
   flex: 1;
   min-width: 220px;
-  background: rgba(187, 187, 187, 0.15);
-  padding: .5rem;
-  border-radius: 6px;
+  padding: 0.5rem;
+  background: rgba(128, 128, 128, 0.10);
+  border-radius: 10px;
 }
 
 .karte {
-  --circle: 22px;
-  --task-box: 16px;
-  --gutter: 10px;
-  --text-offset: 2.75rem;   // gemeinsame Startlinie für Header UND Aufgabentext
-  --pad-y: .65rem;
-  --title-line: 24px;
-
   position: relative;
-  border: 1px solid rgba(167, 167, 167, 0.685);
-  border-radius: 6px;
-  padding: var(--pad-y) .75rem var(--pad-y) var(--text-offset);
-  margin: .5rem 0;
-  transition: background-color .2s, border-color .2s, box-shadow .2s;
-
-  &:not(.done):not(.help) {
-    cursor: grab;
-
-    &:active {
-      cursor: grabbing;
-    }
-  }
-
-  &:hover {
-    background-color: #c5c5c575;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
-  }
-
-  &.done {
-    background-color: rgba(76, 175, 80, .18);
-    border-color: #4caf50;
-  }
-
-  &.help {
-    background-color: rgba(239, 255, 99, 0.445);
-    border-color: #afa84c;
-  }
-
-  // ---------- Header (<a>) ----------
-  > a {
-    display: block;
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: var(--title-line);
-    text-decoration: none;
-  }
-
-    // ---------- Aufgaben als eigene Boxen ----------
-  .kapitel-text {
-    white-space: normal;
-    margin-top: .5rem;
-    display: flex;
-    flex-direction: column;
-    gap: .4rem;
-
-    small {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      margin: 0;
-      padding: .4rem .65rem;
-      font-size: .9rem;
-      line-height: 1.4;
-      opacity: 1;
-      border: 1px solid rgba(167, 167, 167, .6);
-      border-radius: 5px;
-      background: rgba(255, 255, 255, .55);
-      transition: background-color .2s, border-color .2s, color .2s;
-
-      &:hover {
-        border-color: rgba(110, 110, 151, .7);
-        background: rgba(255, 255, 255, .85);
-      }
-
-      // Box wird grün, sobald ihre Checkbox angehakt ist
-      &:has(.task-check:checked) {
-        background: rgba(76, 175, 80, .15);
-        border-color: rgba(76, 175, 80, .7);
-        color: rgba(0, 0, 0, .6);
-      }
-    }
-  }
-
-  // ---------- Runder Status-Kreis ----------
-  .card-check,
-  .card-help {
-    -webkit-appearance: none;
-    appearance: none;
-    position: absolute;
-    left: var(--gutter);
-    // vertikal auf die erste Header-Zeile zentriert
-    top: calc(var(--pad-y) + (var(--title-line) - var(--circle)) / 2);
-    width: var(--circle);
-    height: var(--circle);
-    margin: 0;
-    border: 2px solid #6e6e97;
-    border-radius: 50%;
-    box-sizing: border-box;
-    cursor: pointer;
-    background: transparent;
-    transition: all .2s;
-  }
-
-  .card-check {
-    &:hover { border-color: #4caf50; }
-
-    &:checked {
-      background: #4caf50;
-      border-color: #4caf50;
-    }
-
-    &:checked::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 45%;
-      width: 5px;
-      height: 10px;
-      border: solid #fff;
-      border-width: 0 2px 2px 0;
-      transform: translate(-50%, -50%) rotate(45deg);
-    }
-  }
-
-  .card-help {
-    &:hover { border-color: #af9d4c; }
-
-    &:checked {
-      background: #e6e36b;
-      border-color: #af9d4c;
-    }
-
-    &:checked::after {
-      content: "\1F4A1";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      line-height: 1;
-    }
-  }
-
-  // ---------- Aufgaben-Checkbox ----------
-  .task-check {
-    -webkit-appearance: none;
-    appearance: none;
-    position: relative;
-    flex: 0 0 var(--task-box);
-    width: var(--task-box);
-    height: var(--task-box);
-    margin: 0;
-    border: 2px solid #6e6e97;
-    border-radius: 4px;
-    box-sizing: border-box;
-    background: transparent;
-    cursor: pointer;
-    transition: all .2s;
-
-    &:hover { border-color: #4caf50; }
-
-    &:checked {
-      background: #4caf50;
-      border-color: #4caf50;
-    }
-
-    &:checked::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 45%;
-      width: 4px;
-      height: 8px;
-      border: solid #fff;
-      border-width: 0 2px 2px 0;
-      transform: translate(-50%, -50%) rotate(45deg);
-    }
-  }
-
-  // ---------- Kommentar-Button ----------
-  button {
-    margin-top: .4rem;
-    padding: .25rem .75rem;
-    font-size: .85rem;
-    border: 1px solid rgba(110, 110, 151, .5);
-    border-radius: 4px;
-    background: #fff;
-    cursor: pointer;
-    transition: background-color .2s, border-color .2s;
-
-    &:hover {
-      background: #f0f0f7;
-      border-color: #6e6e97;
-    }
-  }
+  margin: 0.5rem 0;
+  /* links 2.75rem: gemeinsame Startlinie fuer Titel und Aufgaben */
+  padding: 0.65rem 0.75rem 0.65rem 2.75rem;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
+.karte:not(.done):not(.help) {
+  cursor: grab;
+}
+
+.karte:not(.done):not(.help):active {
+  cursor: grabbing;
+}
+
+.karte:hover {
+  background: rgba(128, 128, 128, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.karte.done {
+  background: rgba(45, 164, 78, 0.14);
+  border-color: rgba(45, 164, 78, 0.70);
+}
+
+.karte.help {
+  background: rgba(212, 167, 44, 0.16);
+  border-color: rgba(212, 167, 44, 0.75);
+}
+
+/* Titel der Karte (Link) */
+.karte > a {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 24px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.karte > a:hover {
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ---------- 12. Kanban: Aufgaben ---------- */
+.karte .kapitel-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  white-space: normal;
+}
+
+.karte .kapitel-text small {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.07);
+  border: 1px solid rgba(128, 128, 128, 0.30);
+  border-radius: 6px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.karte .kapitel-text small:hover {
+  border-color: #7f7fb0;
+}
+
+.karte .kapitel-text small:has(.task-check:checked) {
+  opacity: 0.75;
+  background: rgba(45, 164, 78, 0.14);
+  border-color: rgba(45, 164, 78, 0.70);
+}
+
+
+/* ---------- 13. Kanban: Checkboxen ---------- */
+.karte .card-check,
+.karte .card-help,
+.karte .task-check {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 2px solid #7f7fb0;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.karte .card-check,
+.karte .card-help {
+  position: absolute;
+  left: 10px;
+  top: calc(0.65rem + 1px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.karte .task-check {
+  position: relative;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.karte .card-help:hover {
+  border-color: #d4a72c;
+}
+
+.karte .card-help:checked {
+  background: rgba(212, 167, 44, 0.45);
+  border-color: #d4a72c;
+}
+
+.karte .card-help:checked::after {
+  content: "\1F4A1";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.karte .card-check:hover,
+.karte .task-check:hover {
+  border-color: #2da44e;
+}
+
+.karte .card-check:checked,
+.karte .task-check:checked {
+  background: #2da44e;
+  border-color: #2da44e;
+}
+
+/* weisser Haken */
+.karte .card-check:checked::after,
+.karte .task-check:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.karte .task-check:checked::after {
+  width: 4px;
+  height: 8px;
+}
+
+
+/* ---------- 14. Kanban: Kommentare ---------- */
+.karte .kommentar-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin-top: 0.6rem;
+  padding: 0.5rem;
+  background: rgba(127, 127, 176, 0.08);
+  border: 1px solid rgba(127, 127, 176, 0.40);
+  border-radius: 8px;
+}
+
+.karte .kommentar-box:empty {
+  display: none;
+}
+
+.karte .kommentar-block {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-self: flex-start;
+  max-width: 80%;
+  box-sizing: border-box;
+  padding: 0.3rem 0.65rem;
+  background: rgba(128, 128, 128, 0.10);
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 3px solid #7f7fb0;
+  border-radius: 6px;
+}
+
+.karte .kommentar-block.rechts {
+  align-self: flex-end;
+  text-align: right;
+  background: rgba(127, 127, 176, 0.20);
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  border-right: 3px solid #7f7fb0;
+}
+
+.karte .kommentar-sender {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #7f7fb0;
+}
+
+.karte .kommentar-text {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.karte .kommentar-form {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.karte .kommentar-form[hidden] {
+  display: none;
+}
+
+.karte .kommentar-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: inherit;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(127, 127, 176, 0.60);
+  border-radius: 999px;
+}
+
+.karte .kommentar-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  background: #6a6a9a;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.karte .kommentar-form button::before {
+  content: none;
+}
+
+.karte .kommentar-form button:hover {
+  background: #57577d;
+}
+
+
+/* ---------- 15. Pill-Buttons ---------- */
 .user-buttons-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;   // Buttons nur so breit wie ihr Text
-  gap: .5rem;
-  margin: .75rem 0 1rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
 
-  button {
-    -webkit-appearance: none;
-    appearance: none;
-    font: inherit;
-    font-size: .9rem;
-    color: inherit;
-    padding: .4rem .9rem;
-    background: rgba(128, 128, 128, .15);
-    border: 1px solid rgba(128, 128, 128, .4);
-    border-radius: 999px;          // Pill-Form
-    cursor: pointer;
-    transition: background-color .15s, border-color .15s, transform .1s;
+.user-buttons-list button,
+.standart-button {
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  padding: 0.4rem 0.9rem;
+  background: rgba(128, 128, 128, 0.15);
+  border: 1px solid rgba(128, 128, 128, 0.40);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
 
-    &:hover {
-      background: rgba(76, 175, 80, .18);
-      border-color: #4caf50;
-    }
+.user-buttons-list button:hover,
+.standart-button:hover {
+  background: rgba(45, 164, 78, 0.18);
+  border-color: #2da44e;
+}
 
-    &:active {
-      transform: scale(.97);
-    }
+.user-buttons-list button:active,
+.standart-button:active {
+  transform: scale(0.97);
+}
 
-    &:focus-visible {
-      outline: 2px solid #4caf50;
-      outline-offset: 2px;
-    }
+.user-buttons-list button.active {
+  color: #fff;
+  background: #1a7f37;
+  border-color: #1a7f37;
+}
 
-    // Aktuell ausgewählter Nutzer (siehe JS unten)
-    &.active {
-      background: #4caf50;
-      border-color: #4caf50;
-      color: #fff;
-    }
+
+/* ---------- 16. Tastaturfokus und weniger Bewegung ---------- */
+.karte > a:focus-visible,
+.karte input:focus-visible,
+.karte .kommentar-form button:focus-visible,
+.user-buttons-list button:focus-visible,
+.standart-button:focus-visible {
+  outline: 2px solid #7f7fb0;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karte,
+  .karte .kapitel-text small,
+  .karte input,
+  .user-buttons-list button,
+  .standart-button {
+    transition: none;
   }
 }
